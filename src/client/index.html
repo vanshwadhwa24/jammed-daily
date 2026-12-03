@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Jammed</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><span class="logo">J</span><div><b>JAMMED</b><small id="sub">loading…</small></div></div>
+    <div class="chips"><span class="chip" id="streak" title="Daily streak">🔥 0</span><span class="chip" id="par">Par –</span></div>
+  </header>
+  <nav class="tabs"><button id="tabPlay" class="on">Play</button><button id="tabBoard">Today's board</button></nav>
+  <main id="playView">
+    <div id="stage"><div id="board"><div id="exit">EXIT ▸</div></div></div>
+    <div class="hud">
+      <div class="stat"><small>MOVES</small><b id="moves">0</b></div>
+      <div class="ctrls">
+        <button id="undo" title="Undo">↶ Undo</button>
+        <button id="reset" title="Restart">⟲ Reset</button>
+        <button id="hint" title="Show the next best move (marked in your share)">💡 Hint</button>
+      </div>
+      <div class="stat"><small>TIME</small><b id="time">0:00</b></div>
+    </div>
+    <p id="msg">Drag cars. Free the red one.</p>
+  </main>
+  <main id="boardView" hidden>
+    <div id="lb"></div>
+  </main>
+  <div id="modal" hidden><div class="card" id="card"></div></div>
+  <canvas id="fx"></canvas>
+</div>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "jammed-daily",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": { "default": { "entry": "index.html", "height": "tall" } }
+  },
+  "server": { "dir": "dist/server", "entry": "index.cjs" },
+  "permissions": {
+    "redis": true,
+    "reddit": { "enable": true, "asUser": ["SUBMIT_COMMENT"] }
+  },
+  "menu": {
+    "items": [
+      { "label": "Create today's Jammed post", "description": "Post today's puzzle", "forUserType": "moderator", "location": "subreddit", "endpoint": "/internal/menu/create-post" }
+    ]
+  },
+  "triggers": { "onAppInstall": "/internal/triggers/on-app-install" },
+  "scheduler": { "tasks": { "daily-post": { "endpoint": "/internal/cron/daily-post", "cron": "0 0 * * *" } } },
+  "scripts": { "build": "npm run build" },
+  "dev": { "subreddit": "jammed_daily_dev" }
+}
