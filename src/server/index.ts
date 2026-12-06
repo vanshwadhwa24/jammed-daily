@@ -140,12 +140,13 @@ router.post('/api/share', async (req, res) => {
     const day = await dayForPost();
     const text = String(req.body?.text ?? '').slice(0, 1500);
     if (!text || !context.postId) return res.status(400).json({ error: 'nothing to share' });
+    const stickyId = await ensureScoresThread(context.postId as `t3_${string}`);
     try {
-      await reddit.submitComment({ id: context.postId as `t3_${string}`, text, runAs: 'USER' });
+      await reddit.submitComment({ id: stickyId, text, runAs: 'USER' });
     } catch (e) {
       console.error('user comment failed, falling back to app', e);
       const u = await reddit.getCurrentUsername();
-      await reddit.submitComment({ id: context.postId as `t3_${string}`, text: `u/${u} shared:\n\n${text}`, runAs: 'APP' });
+      await reddit.submitComment({ id: stickyId, text: `u/${u} shared:\n\n${text}`, runAs: 'APP' });
     }
     await redis.hIncrBy(`stats:${day}`, 'shares', 1);
     res.json({ ok: true });
@@ -165,7 +166,22 @@ async function createDailyPost(day: string) {
   });
   await redis.set(`post:${post.id}`, day);
   await redis.set(`daypost:${day}`, post.id);
+  await ensureScoresThread(post.id);
   return post.id;
+}
+
+async function ensureScoresThread(postId: `t3_${string}`): Promise<`t1_${string}`> {
+  const key = `postcomment:${postId}`;
+  const existing = await redis.get(key);
+  if (existing) return existing as `t1_${string}`;
+  const sticky = await reddit.submitComment({
+    id: postId,
+    text: 'Scores thread. Solved today\'s jam? Tap "Share in comments" on the result card and your score is posted here as a reply from your own account.',
+    runAs: 'APP',
+  });
+  await sticky.distinguish(true);
+  await redis.set(key, sticky.id);
+  return sticky.id as `t1_${string}`;
 }
 
 router.post('/internal/cron/daily-post', async (_req, res) => {
